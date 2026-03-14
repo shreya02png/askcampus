@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AskCampus — Academic Doubt Portal</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #f5f4f0;
+      --text: #1a1a1a;
+      --muted: #6b6b6b;
+      --accent: #2d5be3;
+      --accent-hover: #1e45c7;
+      --border: #e2e2e2;
+      --card: #ffffff;
+      --dark: #1a1a2e;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+    }
+
+    /* ── Navbar ── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 60px;
+      background: rgba(245,244,240,0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(0,0,0,0.06);
+    }
+
+    .nav-logo {
+      font-family: 'DM Serif Display', serif;
+      font-size: 22px;
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    .nav-logo span { color: var(--accent); }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 32px;
+    }
+
+    .nav-links a {
+      font-size: 14px;
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover { color: var(--text); }
+
+    .nav-btn {
+      padding: 9px 22px;
+      background: var(--dark);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 500;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.2s;
+    }
+
+    .nav-btn:hover { background: #2d2d4e; }
+
+    /* ── Hero ── */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 120px 40px 80px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      width: 600px;
+      height: 600px;
+      background: radial-gradient(circle, rgba(45,91,227,0.08) 0%, transparent 70%);
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+    }
+
+    .hero-tag {
+      display: inline-block;
+      padding: 6px 16px;
+      background: #e8eeff;
+      color: var(--accent);
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.5px;
+      margin-bottom: 24px;
+      text-transform: uppercase;
+    }
+
+    .hero h1 {
+      font-family: 'DM Serif Display', serif;
+      font-size: clamp(42px, 7vw, 80px);
+      line-height: 1.1;
+      color: var(--text);
+      margin-bottom: 24px;
+      max-width: 800px;
+    }
+
+    .hero h1 em {
+      font-style: italic;
+      color: var(--accent);
+    }
+
+    .hero p {
+      font-size: 18px;
+      color: var(--muted);
+      line-height: 1.7;
+      max-width: 520px;
+      margin: 0 auto 40px;
+      font-weight: 300;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 14px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      padding: 14px 32px;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: 15px;
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 500;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.2s, transform 0.1s;
+      display: inline-block;
+    }
+
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-primary:active { transform: scale(0.98); }
+
+    .btn-secondary {
+      padding: 14px 32px;
+      background: transparent;
+      color: var(--text);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 15px;
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 500;
+      cursor: pointer;
+      text-decoration: none;
+      transition: border-color 0.2s, color 0.2s;
+      display: inline-block;
+    }
+
+    .btn-secondary:hover { border-color: var(--text); color: var(--text); }
+
+    /* ── Roles strip ── */
+    .roles-strip {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 0 40px 80px;
+    }
+
+    .role-chip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 20px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 40px;
+      font-size: 13px;
+      color: var(--muted);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+
+    .role-chip .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    .dot-admin   { background: #2d5be3; }
+    .dot-teacher { background: #2e7d52; }
+    .dot-student { background: #b85c00; }
+
+    /* ── Features ── */
+    .section {
+      padding: 100px 60px;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .section-label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 14px;
+    }
+
+    .section-title {
+      font-family: 'DM Serif Display', serif;
+      font-size: clamp(28px, 4vw, 42px);
+      color: var(--text);
+      line-height: 1.2;
+      margin-bottom: 16px;
+      max-width: 520px;
+    }
+
+    .section-sub {
+      font-size: 16px;
+      color: var(--muted);
+      line-height: 1.7;
+      max-width: 480px;
+      font-weight: 300;
+      margin-bottom: 60px;
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 20px;
+    }
+
+    .feature-card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 32px;
+      border: 1px solid var(--border);
+      transition: box-shadow 0.2s;
+    }
+
+    .feature-card:hover { box-shadow: 0 8px 32px rgba(0,0,0,0.07); }
+
+    .feature-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      margin-bottom: 18px;
+    }
+
+    .icon-blue   { background: #e8eeff; }
+    .icon-green  { background: #e8f5ee; }
+    .icon-orange { background: #fff4e8; }
+
+    .feature-card h3 {
+      font-size: 16px;
+      font-weight: 500;
+      margin-bottom: 10px;
+      color: var(--text);
+    }
+
+    .feature-card p {
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.7;
+      font-weight: 300;
+    }
+
+    /* ── How it works ── */
+    .how-section {
+      background: var(--dark);
+      padding: 100px 60px;
+    }
+
+    .how-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .how-section .section-label { color: #5b8af5; }
+    .how-section .section-title { color: #fff; }
+    .how-section .section-sub   { color: rgba(255,255,255,0.5); }
+
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 24px;
+    }
+
+    .step-card {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 16px;
+      padding: 28px;
+    }
+
+    .step-number {
+      font-family: 'DM Serif Display', serif;
+      font-size: 36px;
+      color: rgba(91,138,245,0.4);
+      margin-bottom: 14px;
+    }
+
+    .step-card h3 {
+      font-size: 15px;
+      font-weight: 500;
+      color: #fff;
+      margin-bottom: 10px;
+    }
+
+    .step-card p {
+      font-size: 13px;
+      color: rgba(255,255,255,0.45);
+      line-height: 1.7;
+      font-weight: 300;
+    }
+
+    /* ── Roles section ── */
+    .roles-section {
+      padding: 100px 60px;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .roles-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+
+    .role-card {
+      border-radius: 16px;
+      padding: 32px;
+      border: 1px solid var(--border);
+    }
+
+    .role-card.admin   { background: #f0f3ff; border-color: #c8d4f8; }
+    .role-card.teacher { background: #f0faf5; border-color: #b6e0cb; }
+    .role-card.student { background: #fff8f0; border-color: #f5d4a8; }
+
+    .role-card-title {
+      font-family: 'DM Serif Display', serif;
+      font-size: 22px;
+      margin-bottom: 6px;
+    }
+
+    .role-card.admin   .role-card-title { color: #1e3a9e; }
+    .role-card.teacher .role-card-title { color: #1a5235; }
+    .role-card.student .role-card-title { color: #7a3a00; }
+
+    .role-card-sub {
+      font-size: 13px;
+      margin-bottom: 20px;
+    }
+
+    .role-card.admin   .role-card-sub { color: #4a6bc7; }
+    .role-card.teacher .role-card-sub { color: #2e7d52; }
+    .role-card.student .role-card-sub { color: #b85c00; }
+
+    .role-features {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .role-features li {
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 300;
+    }
+
+    .role-card.admin   .role-features li { color: #2d4fa0; }
+    .role-card.teacher .role-features li { color: #1a5235; }
+    .role-card.student .role-features li { color: #7a3a00; }
+
+    .check { font-size: 14px; }
+
+    /* ── CTA ── */
+    .cta-section {
+      text-align: center;
+      padding: 100px 40px;
+      background: var(--bg);
+    }
+
+    .cta-section h2 {
+      font-family: 'DM Serif Display', serif;
+      font-size: clamp(28px, 4vw, 48px);
+      margin-bottom: 16px;
+    }
+
+    .cta-section p {
+      font-size: 16px;
+      color: var(--muted);
+      margin-bottom: 36px;
+      font-weight: 300;
+    }
+
+    /* ── Footer ── */
+    footer {
+      text-align: center;
+      padding: 32px 40px;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    footer span { color: var(--accent); font-family: 'DM Serif Display', serif; }
+
+    @media (max-width: 768px) {
+      nav { padding: 16px 24px; }
+      .section, .how-section, .roles-section { padding: 60px 24px; }
+      .roles-grid { grid-template-columns: 1fr; }
+      .nav-links a { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav>
+  <a class="nav-logo" href="#">Ask<span>Campus</span></a>
+  <div class="nav-links">
+    <a href="#features">Features</a>
+    <a href="#how">How it works</a>
+    <a href="#roles">Roles</a>
+    <a href="login.html" class="nav-btn">Sign in</a>
+  </div>
+</nav>
+
+<!-- Hero -->
+<section class="hero">
+  <div>
+    <div class="hero-tag">Academic Doubt Management</div>
+    <h1>Where <em>doubts</em> meet<br/>clear answers</h1>
+    <p>A single platform that connects students with their teachers — making learning faster, clearer, and more organized.</p>
+    <div class="hero-actions">
+      <a href="login.html" class="btn-primary">Get started</a>
+      <a href="#features" class="btn-secondary">Learn more</a>
+    </div>
+  </div>
+</section>
+
+<!-- Role chips -->
+<div class="roles-strip">
+  <div class="role-chip"><div class="dot dot-admin"></div> Admin — manage everything</div>
+  <div class="role-chip"><div class="dot dot-teacher"></div> Teacher — answer doubts</div>
+  <div class="role-chip"><div class="dot dot-student"></div> Student — ask and learn</div>
+</div>
+
+<!-- Features -->
+<section id="features">
+  <div class="section">
+    <div class="section-label">Features</div>
+    <div class="section-title">Everything your institution needs</div>
+    <div class="section-sub">Built for schools and colleges to manage academic doubts efficiently across classes, sections, and subjects.</div>
+
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon icon-blue">◈</div>
+        <h3>Organized by structure</h3>
+        <p>Classes, sections, and subjects are cleanly organized so every doubt reaches the right teacher automatically.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon icon-green">◎</div>
+        <h3>Role-based access</h3>
+        <p>Admins, teachers, and students each see exactly what they need — nothing more, nothing less.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon icon-orange">✦</div>
+        <h3>Knowledge base</h3>
+        <p>Every answered doubt stays visible to all students in the section — building a shared learning resource over time.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon icon-blue">▦</div>
+        <h3>Admin control</h3>
+        <p>Admins set up the entire structure — from creating classes to assigning teachers to specific subjects and sections.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon icon-green">◉</div>
+        <h3>Search before asking</h3>
+        <p>Students can search existing doubts before posting a new one — reducing repetitive questions for teachers.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon icon-orange">◫</div>
+        <h3>Track doubt status</h3>
+        <p>Students can track whether their doubt is pending or answered, and teachers can update answers anytime.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- How it works -->
+<section id="how" class="how-section">
+  <div class="how-inner">
+    <div class="section-label">How it works</div>
+    <div class="section-title">Simple from day one</div>
+    <div class="section-sub">Get your institution up and running in four simple steps.</div>
+
+    <div class="steps-grid">
+      <div class="step-card">
+        <div class="step-number">01</div>
+        <h3>Admin sets up structure</h3>
+        <p>Admin creates classes, sections, and subjects, then registers all teachers and students.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-number">02</div>
+        <h3>Teachers get assigned</h3>
+        <p>Admin assigns each teacher to specific subjects within specific sections.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-number">03</div>
+        <h3>Students post doubts</h3>
+        <p>Students log in, browse existing doubts, and post new ones if their question is not already answered.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-number">04</div>
+        <h3>Teachers respond</h3>
+        <p>Teachers view doubts from their assigned sections and post clear answers that all students can see.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Roles -->
+<section id="roles">
+  <div class="roles-section">
+    <div class="section-label">Roles</div>
+    <div class="section-title">Built for every stakeholder</div>
+    <div class="section-sub">Each role gets a personalized dashboard designed for their specific workflow.</div>
+
+    <div class="roles-grid">
+      <div class="role-card admin">
+        <div class="role-card-title">Admin</div>
+        <div class="role-card-sub">Full platform control</div>
+        <ul class="role-features">
+          <li><span class="check">✓</span> Create classes & sections</li>
+          <li><span class="check">✓</span> Manage subjects</li>
+          <li><span class="check">✓</span> Register teachers & students</li>
+          <li><span class="check">✓</span> Assign teachers to subjects</li>
+          <li><span class="check">✓</span> Monitor all doubts</li>
+        </ul>
+      </div>
+      <div class="role-card teacher">
+        <div class="role-card-title">Teacher</div>
+        <div class="role-card-sub">Focused on assigned sections</div>
+        <ul class="role-features">
+          <li><span class="check">✓</span> View assigned subjects</li>
+          <li><span class="check">✓</span> See all student doubts</li>
+          <li><span class="check">✓</span> Post & update answers</li>
+          <li><span class="check">✓</span> Filter by status</li>
+          <li><span class="check">✓</span> Track answered history</li>
+        </ul>
+      </div>
+      <div class="role-card student">
+        <div class="role-card-title">Student</div>
+        <div class="role-card-sub">Learn through shared knowledge</div>
+        <ul class="role-features">
+          <li><span class="check">✓</span> Browse doubts by subject</li>
+          <li><span class="check">✓</span> Search before posting</li>
+          <li><span class="check">✓</span> Post new doubts</li>
+          <li><span class="check">✓</span> View teacher answers</li>
+          <li><span class="check">✓</span> Track doubt status</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <h2>Ready to get started?</h2>
+  <p>Sign in to your account and start managing academic doubts the smart way.</p>
+  <a href="login.html" class="btn-primary">Sign in to AskCampus</a>
+</section>
+
+<!-- Footer -->
+<footer>
+  <span>AskCampus</span> — Academic Doubt Management Platform &nbsp;·&nbsp; © 2025
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AskCampus — Teacher Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #f5f4f0;
+      --card: #ffffff;
+      --text: #1a1a1a;
+      --muted: #6b6b6b;
+      --accent: #2e7d52;
+      --accent-hover: #235f3e;
+      --border: #e2e2e2;
+      --error: #d94f4f;
+      --success: #2e7d52;
+      --sidebar: #1a2e1f;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      width: 240px;
+      background: var(--sidebar);
+      display: flex;
+      flex-direction: column;
+      padding: 32px 0;
+      position: fixed;
+      height: 100vh;
+    }
+
+    .sidebar-brand {
+      padding: 0 24px 32px;
+      border-bottom: 1px solid rgba(255,255,255,0.07);
+    }
+
+    .sidebar-brand .logo {
+      font-family: 'DM Serif Display', serif;
+      font-size: 22px;
+      color: #fff;
+    }
+
+    .sidebar-brand .logo span { color: #5be38a; }
+
+    .sidebar-brand .role-tag {
+      margin-top: 6px;
+      font-size: 11px;
+      color: rgba(255,255,255,0.35);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .nav {
+      padding: 20px 12px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .nav-item {
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 14px;
+      color: rgba(255,255,255,0.7);
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .nav-item:hover { background: rgba(255,255,255,0.06); color: #fff; }
+    .nav-item.active { background: rgba(91,227,138,0.12); color: #5be38a; }
+
+    .sidebar-footer {
+      padding: 20px 24px;
+      border-top: 1px solid rgba(255,255,255,0.07);
+    }
+
+    .logout-btn {
+      width: 100%;
+      padding: 10px;
+      background: transparent;
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 8px;
+      color: rgba(255,255,255,0.5);
+      font-size: 13px;
+      font-family: 'DM Sans', sans-serif;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .logout-btn:hover { background: rgba(255,255,255,0.06); color: #fff; }
+
+    .main {
+      margin-left: 240px;
+      flex: 1;
+      padding: 40px;
+    }
+
+    .page { display: none; }
+    .page.active { display: block; }
+
+    .page-header {
+      margin-bottom: 32px;
+    }
+
+    .page-header h1 {
+      font-family: 'DM Serif Display', serif;
+      font-size: 26px;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .page-header p { font-size: 14px; color: var(--muted); }
+
+    /* Doubt cards */
+    .doubts-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .doubt-card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 24px;
+      border: 1px solid var(--border);
+    }
+
+    .doubt-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 10px;
+    }
+
+    .doubt-title {
+      font-size: 16px;
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 500;
+    }
+
+    .badge-pending  { background: #fff4e8; color: #b85c00; }
+    .badge-answered { background: #e8f5ee; color: #2e7d52; }
+
+    .doubt-desc {
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.6;
+      margin-bottom: 16px;
+    }
+
+    .answer-section {
+      border-top: 1px solid var(--border);
+      padding-top: 16px;
+      margin-top: 4px;
+    }
+
+    .existing-answer {
+      background: #f0faf5;
+      border: 1px solid #b6e0cb;
+      border-radius: 8px;
+      padding: 12px 16px;
+      font-size: 14px;
+      color: #1a4a2e;
+      margin-bottom: 12px;
+      line-height: 1.6;
+    }
+
+    .existing-answer strong {
+      display: block;
+      font-size: 12px;
+      color: var(--success);
+      margin-bottom: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    textarea {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      font-size: 14px;
+      font-family: 'DM Sans', sans-serif;
+      background: #fafafa;
+      color: var(--text);
+      outline: none;
+      resize: vertical;
+      min-height: 80px;
+      transition: border-color 0.2s;
+    }
+
+    textarea:focus {
+      border-color: var(--accent);
+      background: #fff;
+    }
+
+    .answer-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .btn {
+      padding: 9px 20px;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 13px;
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn:hover { background: var(--accent-hover); }
+
+    .btn-outline {
+      background: transparent;
+      border: 1.5px solid var(--border);
+      color: var(--muted);
+    }
+
+    .btn-outline:hover { border-color: var(--accent); color: var(--accent); background: transparent; }
+
+    .alert {
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      margin-top: 10px;
+      display: none;
+    }
+
+    .alert.error   { background: #fdf0f0; color: var(--error); border: 1px solid #f5c6c6; display: block; }
+    .alert.success { background: #f0faf5; color: var(--success); border: 1px solid #b6e0cb; display: block; }
+
+    .empty-state {
+      text-align: center;
+      padding: 60px 24px;
+      color: var(--muted);
+      font-size: 15px;
+      background: var(--card);
+      border-radius: 14px;
+      border: 1px solid var(--border);
+    }
+
+    .assignments-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 16px;
+    }
+
+    .assignment-card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 24px;
+      border: 1px solid var(--border);
+      text-align: center;
+    }
+
+    .assignment-card .subject {
+      font-family: 'DM Serif Display', serif;
+      font-size: 20px;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .assignment-card .section {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .filter-bar {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .filter-btn {
+      padding: 7px 16px;
+      border-radius: 20px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      font-size: 13px;
+      font-family: 'DM Sans', sans-serif;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .filter-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+  </style>
+</head>
+<body>
+
+<!-- Sidebar -->
+<div class="sidebar">
+  <div class="sidebar-brand">
+    <div class="logo">Ask<span>Campus</span></div>
+    <div class="role-tag">Teacher Panel</div>
+  </div>
+  <nav class="nav">
+    <div class="nav-item active" onclick="showPage('doubts', this)">
+      <span>◈</span> Doubts
+    </div>
+    <div class="nav-item" onclick="showPage('assignments', this)">
+      <span>◎</span> My Assignments
+    </div>
+  </nav>
+  <div class="sidebar-footer">
+    <button class="logout-btn" onclick="logout()">Sign out</button>
+  </div>
+</div>
+
+<!-- Main -->
+<div class="main">
+
+  <!-- Doubts Page -->
+  <div class="page active" id="page-doubts">
+    <div class="page-header">
+      <h1>Student Doubts</h1>
+      <p>View and answer doubts from your students</p>
+    </div>
+
+    <div class="filter-bar">
+      <button class="filter-btn active" onclick="filterDoubts('all', this)">All</button>
+      <button class="filter-btn" onclick="filterDoubts('pending', this)">Pending</button>
+      <button class="filter-btn" onclick="filterDoubts('answered', this)">Answered</button>
+    </div>
+
+    <div class="doubts-list" id="doubtsList">
+      <div class="empty-state">Loading doubts...</div>
+    </div>
+  </div>
+
+  <!-- Assignments Page -->
+  <div class="page" id="page-assignments">
+    <div class="page-header">
+      <h1>My Assignments</h1>
+      <p>Subjects and sections assigned to you</p>
+    </div>
+    <div class="assignments-grid" id="assignmentsList">
+      <div class="empty-state">Loading...</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  const BASE  = "http://127.0.0.1:8000";
+  const token = localStorage.getItem("token");
+
+  if (!token) window.location.href = "login.html";
+
+  const headers = {
+    "Content-Type": "application/json",
+    "Authorization": `Bearer ${token}`
+  };
+
+  let allDoubts = [];
+  let currentFilter = "all";
+
+  function showPage(name, el) {
+    document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+    document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
+    document.getElementById(`page-${name}`).classList.add("active");
+    el.classList.add("active");
+    if (name === "assignments") loadAssignments();
+  }
+
+  function logout() {
+    localStorage.clear();
+    window.location.href = "login.html";
+  }
+
+  function filterDoubts(status, btn) {
+    currentFilter = status;
+    document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    renderDoubts();
+  }
+
+  function renderDoubts() {
+    const list = document.getElementById("doubtsList");
+    const filtered = currentFilter === "all"
+      ? allDoubts
+      : allDoubts.filter(d => d.status === currentFilter);
+
+    if (!filtered.length) {
+      list.innerHTML = `<div class="empty-state">No ${currentFilter === "all" ? "" : currentFilter} doubts found</div>`;
+      return;
+    }
+
+    list.innerHTML = filtered.map(d => `
+      <div class="doubt-card" id="doubt-${d.id}">
+        <div class="doubt-top">
+          <div class="doubt-title">${d.title}</div>
+          <span class="badge badge-${d.status}">${d.status}</span>
+        </div>
+        <div class="doubt-desc">${d.description}</div>
+        <div class="answer-section">
+          ${d.status === "answered" ? `
+            <div class="existing-answer">
+              <strong>Your Answer</strong>
+              ${d.answer_content || "Answer recorded"}
+            </div>
+            <textarea id="textarea-${d.id}" placeholder="Update your answer...">${d.answer_content || ""}</textarea>
+            <div class="answer-actions">
+              <button class="btn" onclick="updateAnswer(${d.id})">Update Answer</button>
+            </div>
+          ` : `
+            <textarea id="textarea-${d.id}" placeholder="Type your answer here..."></textarea>
+            <div class="answer-actions">
+              <button class="btn" onclick="postAnswer(${d.id})">Post Answer</button>
+            </div>
+          `}
+          <div id="alert-${d.id}" class="alert"></div>
+        </div>
+      </div>
+    `).join("");
+  }
+
+  async function loadDoubts() {
+    const res = await fetch(`${BASE}/api/teacher/doubts`, { headers });
+    if (!res.ok) return;
+    allDoubts = await res.json();
+    renderDoubts();
+  }
+
+  async function postAnswer(doubtId) {
+    const content = document.getElementById(`textarea-${doubtId}`).value.trim();
+    if (!content) return showAlert(doubtId, "Write an answer first", "error");
+
+    const res = await fetch(`${BASE}/api/teacher/doubts/${doubtId}/answer`, {
+      method: "POST", headers, body: JSON.stringify({ content })
+    });
+    const data = await res.json();
+    if (!res.ok) return showAlert(doubtId, data.detail, "error");
+
+    showAlert(doubtId, "Answer posted!", "success");
+    setTimeout(loadDoubts, 1000);
+  }
+
+  async function updateAnswer(doubtId) {
+    const content = document.getElementById(`textarea-${doubtId}`).value.trim();
+    if (!content) return showAlert(doubtId, "Write an answer first", "error");
+
+    const res = await fetch(`${BASE}/api/teacher/doubts/${doubtId}/answer`, {
+      method: "PUT", headers, body: JSON.stringify({ content })
+    });
+    const data = await res.json();
+    if (!res.ok) return showAlert(doubtId, data.detail, "error");
+
+    showAlert(doubtId, "Answer updated!", "success");
+    setTimeout(loadDoubts, 1000);
+  }
+
+  function showAlert(doubtId, message, type) {
+    const el = document.getElementById(`alert-${doubtId}`);
+    el.className = `alert ${type}`;
+    el.textContent = message;
+    setTimeout(() => { el.className = "alert"; el.textContent = ""; }, 3000);
+  }
+
+  async function loadAssignments() {
+    const res = await fetch(`${BASE}/api/teacher/my-assignments`, { headers });
+    if (!res.ok) return;
+    const data = await res.json();
+    const list = document.getElementById("assignmentsList");
+    if (!data.length) {
+      list.innerHTML = `<div class="empty-state">No assignments yet</div>`;
+      return;
+    }
+    list.innerHTML = data.map(a => `
+      <div class="assignment-card">
+        <div class="subject">Subject #${a.subject_id}</div>
+        <div class="section">Section #${a.section_id}</div>
+      </div>
+    `).join("");
+  }
+
+  // Init
+  loadDoubts();
+</script>
+
+</body>
+</html>

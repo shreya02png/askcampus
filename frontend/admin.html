@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AskCampus — Admin Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #f5f4f0;
+      --card: #ffffff;
+      --text: #1a1a1a;
+      --muted: #6b6b6b;
+      --accent: #2d5be3;
+      --accent-hover: #1e45c7;
+      --border: #e2e2e2;
+      --error: #d94f4f;
+      --success: #2e7d52;
+      --sidebar: #1a1a2e;
+      --sidebar-text: rgba(255,255,255,0.7);
+      --sidebar-active: rgba(91,138,245,0.15);
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 240px;
+      background: var(--sidebar);
+      display: flex;
+      flex-direction: column;
+      padding: 32px 0;
+      position: fixed;
+      height: 100vh;
+      top: 0; left: 0;
+    }
+
+    .sidebar-brand {
+      padding: 0 24px 32px;
+      border-bottom: 1px solid rgba(255,255,255,0.07);
+    }
+
+    .sidebar-brand .logo {
+      font-family: 'DM Serif Display', serif;
+      font-size: 22px;
+      color: #fff;
+    }
+
+    .sidebar-brand .logo span { color: #5b8af5; }
+
+    .sidebar-brand .role-tag {
+      margin-top: 6px;
+      font-size: 11px;
+      color: rgba(255,255,255,0.35);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .nav {
+      padding: 20px 12px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .nav-item {
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 14px;
+      color: var(--sidebar-text);
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .nav-item:hover { background: rgba(255,255,255,0.06); color: #fff; }
+
+    .nav-item.active {
+      background: var(--sidebar-active);
+      color: #5b8af5;
+    }
+
+    .nav-icon { font-size: 16px; }
+
+    .sidebar-footer {
+      padding: 20px 24px;
+      border-top: 1px solid rgba(255,255,255,0.07);
+    }
+
+    .logout-btn {
+      width: 100%;
+      padding: 10px;
+      background: transparent;
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 8px;
+      color: rgba(255,255,255,0.5);
+      font-size: 13px;
+      font-family: 'DM Sans', sans-serif;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .logout-btn:hover {
+      background: rgba(255,255,255,0.06);
+      color: #fff;
+    }
+
+    /* Main content */
+    .main {
+      margin-left: 240px;
+      flex: 1;
+      padding: 40px;
+    }
+
+    .page { display: none; }
+    .page.active { display: block; }
+
+    .page-header {
+      margin-bottom: 32px;
+    }
+
+    .page-header h1 {
+      font-family: 'DM Serif Display', serif;
+      font-size: 26px;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .page-header p {
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    /* Cards grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+
+    .stat-card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 24px;
+      border: 1px solid var(--border);
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 10px;
+    }
+
+    .stat-value {
+      font-family: 'DM Serif Display', serif;
+      font-size: 32px;
+      color: var(--text);
+    }
+
+    /* Form card */
+    .form-card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 28px;
+      border: 1px solid var(--border);
+      margin-bottom: 24px;
+    }
+
+    .form-card h2 {
+      font-size: 16px;
+      font-weight: 500;
+      margin-bottom: 20px;
+      color: var(--text);
+    }
+
+    .form-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .form-group {
+      flex: 1;
+      min-width: 180px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      font-size: 14px;
+      font-family: 'DM Sans', sans-serif;
+      background: #fafafa;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--accent);
+      background: #fff;
+    }
+
+    .btn {
+      padding: 10px 22px;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.2s;
+      white-space: nowrap;
+    }
+
+    .btn:hover { background: var(--accent-hover); }
+
+    .btn-sm {
+      padding: 6px 14px;
+      font-size: 13px;
+    }
+
+    /* Alert */
+    .alert {
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      margin-top: 12px;
+      display: none;
+    }
+
+    .alert.error { background: #fdf0f0; color: var(--error); border: 1px solid #f5c6c6; display: block; }
+    .alert.success { background: #f0faf5; color: var(--success); border: 1px solid #b6e0cb; display: block; }
+
+    /* Table */
+    .table-card {
+      background: var(--card);
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .table-header {
+      padding: 18px 24px;
+      border-bottom: 1px solid var(--border);
+      font-size: 15px;
+      font-weight: 500;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th {
+      text-align: left;
+      padding: 12px 24px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      background: #fafafa;
+      border-bottom: 1px solid var(--border);
+    }
+
+    td {
+      padding: 14px 24px;
+      font-size: 14px;
+      border-bottom: 1px solid #f0f0f0;
+    }
+
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: #fafafa; }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 500;
+      text-transform: capitalize;
+    }
+
+    .badge-admin { background: #e8eeff; color: #2d5be3; }
+    .badge-teacher { background: #e8f5ee; color: #2e7d52; }
+    .badge-student { background: #fff4e8; color: #b85c00; }
+
+    .empty-state {
+      text-align: center;
+      padding: 48px 24px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+
+<!-- Sidebar -->
+<div class="sidebar">
+  <div class="sidebar-brand">
+    <div class="logo">Ask<span>Campus</span></div>
+    <div class="role-tag">Admin Panel</div>
+  </div>
+  <nav class="nav">
+    <div class="nav-item active" onclick="showPage('dashboard')">
+      <span class="nav-icon">▦</span> Dashboard
+    </div>
+    <div class="nav-item" onclick="showPage('classes')">
+      <span class="nav-icon">◫</span> Classes
+    </div>
+    <div class="nav-item" onclick="showPage('subjects')">
+      <span class="nav-icon">◈</span> Subjects
+    </div>
+    <div class="nav-item" onclick="showPage('users')">
+      <span class="nav-icon">◉</span> Users
+    </div>
+    <div class="nav-item" onclick="showPage('assignments')">
+      <span class="nav-icon">◎</span> Assignments
+    </div>
+  </nav>
+  <div class="sidebar-footer">
+    <button class="logout-btn" onclick="logout()">Sign out</button>
+  </div>
+</div>
+
+<!-- Main -->
+<div class="main">
+
+  <!-- Dashboard -->
+  <div class="page active" id="page-dashboard">
+    <div class="page-header">
+      <h1>Dashboard</h1>
+      <p>Overview of your platform</p>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Total Users</div>
+        <div class="stat-value" id="stat-users">—</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Teachers</div>
+        <div class="stat-value" id="stat-teachers">—</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Students</div>
+        <div class="stat-value" id="stat-students">—</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Classes & Sections -->
+  <div class="page" id="page-classes">
+    <div class="page-header">
+      <h1>Classes & Sections</h1>
+      <p>Create classes and sections for your institution</p>
+    </div>
+
+    <div class="form-card">
+      <h2>Create Class</h2>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Class Name</label>
+          <input type="text" id="className" placeholder="e.g. Class 10" />
+        </div>
+        <div style="display:flex; align-items:flex-end;">
+          <button class="btn" onclick="createClass()">Create</button>
+        </div>
+      </div>
+      <div id="classAlert" class="alert"></div>
+    </div>
+
+    <div class="form-card">
+      <h2>Create Section</h2>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Class</label>
+          <select id="sectionClassId"></select>
+        </div>
+        <div class="form-group">
+          <label>Section Name</label>
+          <input type="text" id="sectionName" placeholder="e.g. A" />
+        </div>
+        <div style="display:flex; align-items:flex-end;">
+          <button class="btn" onclick="createSection()">Create</button>
+        </div>
+      </div>
+      <div id="sectionAlert" class="alert"></div>
+    </div>
+  </div>
+
+  <!-- Subjects -->
+  <div class="page" id="page-subjects">
+    <div class="page-header">
+      <h1>Subjects</h1>
+      <p>Manage subjects taught in your institution</p>
+    </div>
+    <div class="form-card">
+      <h2>Create Subject</h2>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Subject Name</label>
+          <input type="text" id="subjectName" placeholder="e.g. Mathematics" />
+        </div>
+        <div style="display:flex; align-items:flex-end;">
+          <button class="btn" onclick="createSubject()">Create</button>
+        </div>
+      </div>
+      <div id="subjectAlert" class="alert"></div>
+    </div>
+  </div>
+
+  <!-- Users -->
+  <div class="page" id="page-users">
+    <div class="page-header">
+      <h1>Users</h1>
+      <p>Register teachers and students</p>
+    </div>
+    <div class="form-card">
+      <h2>Register User</h2>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" id="userName" placeholder="Full name" />
+        </div>
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" id="userEmail" placeholder="email@example.com" />
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="userPassword" placeholder="Password" />
+        </div>
+        <div class="form-group">
+          <label>Role</label>
+          <select id="userRole">
+            <option value="teacher">Teacher</option>
+            <option value="student">Student</option>
+          </select>
+        </div>
+        <div style="display:flex; align-items:flex-end;">
+          <button class="btn" onclick="createUser()">Register</button>
+        </div>
+      </div>
+      <div id="userAlert" class="alert"></div>
+    </div>
+
+    <div class="table-card">
+      <div class="table-header">All Users</div>
+      <table>
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Role</th>
+          </tr>
+        </thead>
+        <tbody id="usersTable">
+          <tr><td colspan="3" class="empty-state">Loading...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Assignments -->
+  <div class="page" id="page-assignments">
+    <div class="page-header">
+      <h1>Assignments</h1>
+      <p>Assign teachers to subjects and enroll students in sections</p>
+    </div>
+
+    <div class="form-card">
+      <h2>Assign Teacher to Subject & Section</h2>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Teacher</label>
+          <select id="assignTeacherId"></select>
+        </div>
+        <div class="form-group">
+          <label>Subject</label>
+          <select id="assignSubjectId"></select>
+        </div>
+        <div class="form-group">
+          <label>Section</label>
+          <select id="assignSectionId"></select>
+        </div>
+        <div style="display:flex; align-items:flex-end;">
+          <button class="btn" onclick="assignTeacher()">Assign</button>
+        </div>
+      </div>
+      <div id="assignAlert" class="alert"></div>
+    </div>
+
+    <div class="form-card">
+      <h2>Enroll Student in Section</h2>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Student</label>
+          <select id="enrollStudentId"></select>
+        </div>
+        <div class="form-group">
+          <label>Section</label>
+          <select id="enrollSectionId"></select>
+        </div>
+        <div style="display:flex; align-items:flex-end;">
+          <button class="btn" onclick="enrollStudent()">Enroll</button>
+        </div>
+      </div>
+      <div id="enrollAlert" class="alert"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  const BASE = "http://127.0.0.1:8000";
+  const token = localStorage.getItem("token");
+
+  // Redirect if not logged in
+  if (!token) window.location.href = "login.html";
+
+  const headers = {
+    "Content-Type": "application/json",
+    "Authorization": `Bearer ${token}`
+  };
+
+  // Navigation
+  function showPage(name) {
+    document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+    document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
+    document.getElementById(`page-${name}`).classList.add("active");
+    event.currentTarget.classList.add("active");
+    if (name === "users") loadUsers();
+    if (name === "assignments") loadDropdowns();
+    if (name === "classes") loadClassDropdown();
+  }
+
+  function showAlert(id, message, type) {
+    const el = document.getElementById(id);
+    el.className = `alert ${type}`;
+    el.textContent = message;
+    setTimeout(() => { el.className = "alert"; el.textContent = ""; }, 3000);
+  }
+
+  function logout() {
+    localStorage.clear();
+    window.location.href = "login.html";
+  }
+
+  // Load dashboard stats
+  async function loadDashboard() {
+    const res = await fetch(`${BASE}/api/admin/users`, { headers });
+    if (!res.ok) return;
+    const users = await res.json();
+    document.getElementById("stat-users").textContent = users.length;
+    document.getElementById("stat-teachers").textContent = users.filter(u => u.role === "teacher").length;
+    document.getElementById("stat-students").textContent = users.filter(u => u.role === "student").length;
+  }
+
+  // Create class
+  async function createClass() {
+    const name = document.getElementById("className").value.trim();
+    if (!name) return showAlert("classAlert", "Enter a class name", "error");
+    const res = await fetch(`${BASE}/api/admin/classes`, {
+      method: "POST", headers, body: JSON.stringify({ name })
+    });
+    const data = await res.json();
+    if (!res.ok) return showAlert("classAlert", data.detail, "error");
+    showAlert("classAlert", `Class "${data.name}" created!`, "success");
+    document.getElementById("className").value = "";
+    loadClassDropdown();
+  }
+
+  // Create section
+  async function createSection() {
+    const name = document.getElementById("sectionName").value.trim();
+    const class_id = parseInt(document.getElementById("sectionClassId").value);
+    if (!name) return showAlert("sectionAlert", "Enter a section name", "error");
+    const res = await fetch(`${BASE}/api/admin/sections`, {
+      method: "POST", headers, body: JSON.stringify({ name, class_id })
+    });
+    const data = await res.json();
+    if (!res.ok) return showAlert("sectionAlert", data.detail, "error");
+    showAlert("sectionAlert", `Section "${data.name}" created!`, "success");
+    document.getElementById("sectionName").value = "";
+  }
+
+  // Create subject
+  async function createSubject() {
+    const name = document.getElementById("subjectName").value.trim();
+    if (!name) return showAlert("subjectAlert", "Enter a subject name", "error");
+    const res = await fetch(`${BASE}/api/admin/subjects`, {
+      method: "POST", headers, body: JSON.stringify({ name })
+    });
+    const data = await res.json();
+    if (!res.ok) return showAlert("subjectAlert", data.detail, "error");
+    showAlert("subjectAlert", `Subject "${data.name}" created!`, "success");
+    document.getElementById("subjectName").value = "";
+  }
+
+  // Create user
+  async function createUser() {
+    const name     = document.getElementById("userName").value.trim();
+    const email    = document.getElementById("userEmail").value.trim();
+    const password = document.getElementById("userPassword").value;
+    const role     = document.getElementById("userRole").value;
+    if (!name || !email || !password) return showAlert("userAlert", "Fill all fields", "error");
+    const res = await fetch(`${BASE}/api/admin/users`, {
+      method: "POST", headers, body: JSON.stringify({ name, email, password, role })
+    });
+    const data = await res.json();
+    if (!res.ok) return showAlert("userAlert", data.detail, "error");
+    showAlert("userAlert", `${role} "${data.name}" registered!`, "success");
+    document.getElementById("userName").value = "";
+    document.getElementById("userEmail").value = "";
+    document.getElementById("userPassword").value = "";
+    loadUsers();
+  }
+
+  // Load users table
+  async function loadUsers() {
+    const res = await fetch(`${BASE}/api/admin/users`, { headers });
+    const users = await res.json();
+    const tbody = document.getElementById("usersTable");
+    if (!users.length) {
+      tbody.innerHTML = `<tr><td colspan="3" class="empty-state">No users yet</td></tr>`;
+      return;
+    }
+    tbody.innerHTML = users.map(u => `
+      <tr>
+        <td>${u.name}</td>
+        <td>${u.email}</td>
+        <td><span class="badge badge-${u.role}">${u.role}</span></td>
+      </tr>
+    `).join("");
+  }
+
+  // Load class dropdown
+  async function loadClassDropdown() {
+    const res = await fetch(`${BASE}/api/admin/classes`, { headers });
+    if (!res.ok) return;
+    const classes = await res.json();
+    const sel = document.getElementById("sectionClassId");
+    sel.innerHTML = classes.map(c => `<option value="${c.id}">${c.name}</option>`).join("");
+  }
+
+  // Load assignment dropdowns
+  async function loadDropdowns() {
+    const [usersRes, subjectsRes, sectionsRes] = await Promise.all([
+      fetch(`${BASE}/api/admin/users`, { headers }),
+      fetch(`${BASE}/api/admin/subjects`, { headers }),
+      fetch(`${BASE}/api/admin/sections`, { headers }),
+    ]);
+    const users    = await usersRes.json();
+    const subjects = await subjectsRes.json();
+    const sections = await sectionsRes.json();
+
+    const teachers = users.filter(u => u.role === "teacher");
+    const students = users.filter(u => u.role === "student");
+
+    document.getElementById("assignTeacherId").innerHTML =
+      teachers.map(t => `<option value="${t.id}">${t.name}</option>`).join("");
+    document.getElementById("assignSubjectId").innerHTML =
+      subjects.map(s => `<option value="${s.id}">${s.name}</option>`).join("");
+    document.getElementById("assignSectionId").innerHTML =
+      sections.map(s => `<option value="${s.id}">Section ${s.name}</option>`).join("");
+    document.getElementById("enrollStudentId").innerHTML =
+      students.map(s => `<option value="${s.id}">${s.name}</option>`).join("");
+    document.getElementById("enrollSectionId").innerHTML =
+      sections.map(s => `<option value="${s.id}">Section ${s.name}</option>`).join("");
+  }
+
+  // Assign teacher
+  async function assignTeacher() {
+    const teacher_id = parseInt(document.getElementById("assignTeacherId").value);
+    const subject_id = parseInt(document.getElementById("assignSubjectId").value);
+    const section_id = parseInt(document.getElementById("assignSectionId").value);
+    const res = await fetch(`${BASE}/api/admin/assign-teacher`, {
+      method: "POST", headers, body: JSON.stringify({ teacher_id, subject_id, section_id })
+    });
+    const data = await res.json();
+    if (!res.ok) return showAlert("assignAlert", data.detail, "error");
+    showAlert("assignAlert", data.message, "success");
+  }
+
+  // Enroll student
+  async function enrollStudent() {
+    const student_id = parseInt(document.getElementById("enrollStudentId").value);
+    const section_id = parseInt(document.getElementById("enrollSectionId").value);
+    const res = await fetch(`${BASE}/api/admin/enroll-student`, {
+      method: "POST", headers, body: JSON.stringify({ student_id, section_id })
+    });
+    const data = await res.json();
+    if (!res.ok) return showAlert("enrollAlert", data.detail, "error");
+    showAlert("enrollAlert", data.message, "success");
+  }
+
+  // Need to add GET routes for classes, subjects, sections in backend
+  // Init
+  loadDashboard();
+</script>
+
+</body>
+</html>
